@@ -51,6 +51,11 @@ const NavBar: React.FC = () => {
     setAnchorEl(null);
   };
 
+  const goToAppointments = () => {
+    navigate("/my-appointments");
+    setAnchorEl(null);
+  }
+
   return (
     <>
       <GlobalStyles
@@ -123,7 +128,7 @@ const NavBar: React.FC = () => {
                 onClose={handleClose}
               >
                 <MenuItem onClick={goToAccount}>My Account</MenuItem>
-                <MenuItem onClick={() => {}}>My Appointments</MenuItem>
+                <MenuItem onClick={goToAppointments}>My Appointments</MenuItem>
                 <MenuItem onClick={logout}>Sign out</MenuItem>
               </Menu>
             </Box>

@@ -19,6 +19,7 @@ type CardProps = {
   price: string;
   date: string;
   time: string;
+  prompt: string;
 };
 
 const AppointmentModal: React.FC<CardProps> = ({
@@ -26,6 +27,7 @@ const AppointmentModal: React.FC<CardProps> = ({
   price,
   date,
   time,
+  prompt,
 }) => {
   return (
     <Paper
@@ -64,7 +66,7 @@ const AppointmentModal: React.FC<CardProps> = ({
             </Grid>
             <Grid item>
               <Typography variant="subtitle2">
-                Are you sure that you would like to confirm this appointment?
+                {prompt}
               </Typography>
             </Grid>
           </Grid>

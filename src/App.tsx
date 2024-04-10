@@ -13,6 +13,7 @@ import BookAppointment from "./pages/BookAppointment";
 import AppointmentFinal from "./pages/AppointmentFinal";
 import RequireAuth from "./components/RequireAuth";
 import Account from "./pages/Account";
+import Appointments from "./pages/Appointments";
 
 //Firebase
 import { initializeApp } from "firebase/app";
@@ -66,6 +67,7 @@ const App: FC = () => {
           }
         />
         <Route path="my-account" element={<Account />} />
+        <Route path="my-appointments" element={<Appointments />} />
       </Route>
     </Routes>
   );

@@ -257,6 +257,7 @@ const BookAppointment: React.FC = () => {
             price={snapshot?.data()?.price}
             date={moment(date).format("MMMM Do, YYYY")}
             time={selectedTime?.time_slot}
+            prompt="Would you like to confirm this appointment?"
           />
         </DialogContent>
         <DialogActions>
@@ -270,5 +271,8 @@ const BookAppointment: React.FC = () => {
     </Container>
   );
 };
+
+
+
 
 export default BookAppointment;
