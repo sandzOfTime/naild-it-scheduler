@@ -159,8 +159,11 @@ export default function SignUp() {
                   id="password"
                   error={!!errors.password}
                   control={control}
-                  errorText="Please provide a valid Password"
-                  rules={{ required: true }}
+                  errorText="Please provide a valid Password. Password must be at least 8 characters long"
+                  rules={{
+                    required: true,
+                    minLength: 8,
+                  }}
                   type="password"
                 />
               </Grid>
