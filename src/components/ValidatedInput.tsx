@@ -12,6 +12,7 @@ type FormProps = {
   margin?: "normal";
   type?: string;
   startAdornment?: React.ReactNode;
+  variant?: "outlined" | "standard";
 };
 
 type Rules = {
@@ -31,6 +32,7 @@ const ValidatedInput: React.FC<FormProps> = ({
   margin,
   type,
   startAdornment,
+  variant,
 }) => {
   return (
     <>
@@ -50,6 +52,7 @@ const ValidatedInput: React.FC<FormProps> = ({
             margin={margin}
             type={type}
             InputProps={{ startAdornment: startAdornment }}
+            variant={variant}
           />
         )}
         control={control}

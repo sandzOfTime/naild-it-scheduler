@@ -14,6 +14,7 @@ import AppointmentFinal from "./pages/AppointmentFinal";
 import RequireAuth from "./components/RequireAuth";
 import Account from "./pages/Account";
 import Appointments from "./pages/Appointments";
+import ForgotPassword from "./pages/ForgotPassword";
 
 //Firebase
 import { initializeApp } from "firebase/app";
@@ -68,6 +69,7 @@ const App: FC = () => {
         />
         <Route path="my-account" element={<Account />} />
         <Route path="my-appointments" element={<Appointments />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
       </Route>
     </Routes>
   );

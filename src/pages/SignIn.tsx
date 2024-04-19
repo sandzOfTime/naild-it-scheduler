@@ -149,7 +149,7 @@ export default function SignIn() {
             <Grid container>
               <Grid item xs>
                 <Typography variant="body2">
-                  <Link to="#">Forgot password?</Link>
+                  <Link to="/forgot-password">Forgot password?</Link>
                 </Typography>
               </Grid>
               <Grid item>

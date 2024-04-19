@@ -2,6 +2,7 @@ import React from "react";
 import VerifyEmail from "../pages/VerifyEmail";
 
 import { useSearchParams } from "react-router-dom";
+import ResetPassword from "../pages/ResetPassword";
 
 const AuthAction = (props: any) => {
   const [params] = useSearchParams();
@@ -12,6 +13,9 @@ const AuthAction = (props: any) => {
   switch (mode) {
     case "verifyEmail":
       return <VerifyEmail actionCode={actionCode} />;
+
+    case "resetPassword":
+      return <ResetPassword actionCode={actionCode} />;
 
     default:
       return (
