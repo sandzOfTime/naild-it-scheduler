@@ -1,11 +1,18 @@
 import { auth } from "../App";
-import { supabase } from "../api/supabaseClient";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../App";
 
 
 
 export const getCurrentUser = async (): Promise<any | null> => {
-    let { data: user, error } = await supabase.from("Users").select("*").eq("fbase_user_id", auth?.currentUser?.uid);
-
-    if (error) return null;
-    return user![0]
+    try {
+        const userRef = doc(db, "users", `${auth?.currentUser?.uid}`);
+        const userSnapshot = await getDoc(userRef);
+        if (userSnapshot.exists()) {
+            return userSnapshot.data();
+        }
+    } catch (error) {
+        console.error(error);
+        return null;
+    }
 }

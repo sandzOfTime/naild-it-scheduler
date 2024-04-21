@@ -22,7 +22,10 @@ import ValidatedInput from "../components/ValidatedInput";
 
 import { useCreateUserWithEmailAndPassword } from "react-firebase-hooks/auth";
 import { auth } from "../App";
-import { supabase } from "../api/supabaseClient";
+
+//Firebase
+import {db} from "../App";
+import {addDoc, collection} from "firebase/firestore";
 
 type FormInput = {
   firstName: string;
@@ -63,20 +66,17 @@ export default function SignUp() {
       phoneNumber,
     }: any) => {
       try {
-        const { data: users, error } = await supabase.from("Users").insert([
-          {
-            first_name: firstName,
-            last_name: lastName,
-            phone_num: phoneNumber,
-            email_address: email,
-            fbase_user_id: user?.user?.uid,
-          },
-        ]);
 
-        if (error) console.error(error);
+        const userRef = await addDoc(collection(db, "users"), {
+          firstName: firstName,
+          lastName: lastName,
+          phoneNumber: phoneNumber,
+          emailAddress: email,
+          userId: user?.user?.uid,
+        });
 
-        if (users) {
-          console.log(users);
+        if (userRef) {
+          console.log(userRef);
           navigate("/", {
             state: {
               welcome_message: `Welcome ${firstName.capitalize()}! Happy to have you!`,
@@ -181,7 +181,7 @@ export default function SignUp() {
                   }}
                   type="tel"
                   startAdornment={
-                    <InputAdornment position="start">(242)</InputAdornment>
+                    <InputAdornment position="start">+1(242)</InputAdornment>
                   }
                 />
               </Grid>

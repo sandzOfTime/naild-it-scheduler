@@ -21,7 +21,7 @@ import moment, { Moment } from "moment";
 
 //Firebase
 import { firebaseApp } from "../App";
-import { getFirestore, doc } from "firebase/firestore";
+import { getFirestore, doc, setDoc, addDoc, collection, getDocs, Timestamp} from "firebase/firestore";
 import { useDocumentOnce } from "react-firebase-hooks/firestore";
 
 //Components
@@ -31,8 +31,9 @@ import AppointmentModal from "../components/AppointmentModal";
 import ConfirmationCard from "../components/ConfirmationCard";
 import TimeTab, { TimeObj } from "../components/TimeTab";
 
-//Supabase
-import { supabase } from "../api/supabaseClient";
+
+//Firebase
+import { db } from "../App";
 
 //API/Utils
 import { getAvailableTimes } from "../api";
@@ -62,14 +63,11 @@ const BookAppointment: React.FC = () => {
   //Use Effects
   useEffect(() => {
     const fetchBlackoutDates = async () => {
-      const { data: BlackoutDates, error } = await supabase
-        .from("BlackoutDates")
-        .select("date_of_day");
-
-      if (error) {
-        console.error(error);
-        return;
-      }
+      const querySnapshot = await getDocs(collection(db, "blackout_dates"));
+      let BlackoutDates: any[] = [];
+      querySnapshot.forEach((document: { data: () => any; }) => {
+        BlackoutDates.push(document.data());
+      });
 
       setblackoutDates(BlackoutDates);
     };
@@ -115,22 +113,17 @@ const BookAppointment: React.FC = () => {
     let time = selectedTime?.time_slot;
     let summary = `${service} for ${fullName}`;
 
-    const { data: appointments, error } = await supabase
-      .from("Appointments")
-      .insert([
-        {
-          user_id: user?.id,
-          service_id: snapshot?.data()?.supabaseId,
-          startDate,
-          endDate,
-          time_string: time,
-          notes: "",
-        },
-      ]);
+    //Get service reference and add appointment to database
+    const serviceRef = doc(db, "services", `${snapshot?.id}`);
+    const appointmentRef = await addDoc(collection(db, "appointments"), {
+      userId: user?.userId,
+      serviceRef,
+      startDate: Timestamp.fromDate(startDate),
+      endDate : Timestamp.fromDate(endDate),
+      notes: "",
+    });
 
-    if (error) return;
-
-    if (appointments) {
+    if (appointmentRef) {
       try {
         const { data: appointment } = await axios.post(
           "https://us-central1-naild-it-scheduler.cloudfunctions.net/api/appointment",
@@ -159,7 +152,6 @@ const BookAppointment: React.FC = () => {
         }
       } catch (err) {
         console.error(err);
-        console.log(process.env.REACT_APP_CALENDAR_URL);
       }
     }
 
