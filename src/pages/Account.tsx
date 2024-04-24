@@ -2,7 +2,6 @@ import { Box, Container, Grid, Typography } from "@mui/material";
 import AccountPhoto from "../components/AccountPhoto";
 import AccountProfileDetails from "../components/AccountProfileDetails";
 import CustomAlert from "../components/CustomAlert";
-import CustomModal from "../components/CustomModal";
 
 import { auth } from "../App";
 
@@ -14,6 +13,9 @@ import useCurrentUser from "../hooks/useCurrentUser";
 import { useUpdateProfile } from "react-firebase-hooks/auth";
 import { useUploadFile } from "react-firebase-hooks/storage"
 import { useEffect, useState } from "react";
+
+import {doc, updateDoc, serverTimestamp} from "firebase/firestore";
+import { db } from "../App";
 
 import _ from "lodash";
 
@@ -30,7 +32,9 @@ const Account = () => {
   const [uploadFile, uploading, snapshot, uploadError] = useUploadFile();
   const [updateProfile, updating, updateError] = useUpdateProfile(auth);
   const [photoUploaded, setPhotoUploaded] = useState<boolean>(false)
-  const [isError, setIsError] = useState<boolean>(!!uploadError || !!updateError);
+  const [isPhotoError, setIsPhotoError] = useState<boolean>(!!uploadError || !!updateError);
+
+
 
   const emptyDetails = {
     firstName: "",
@@ -44,6 +48,9 @@ const Account = () => {
   const [details, setDetails] = useState<AccountDetails>(emptyDetails);
   const [originalDetails, setOriginalDetails] = useState<AccountDetails>(emptyDetails)
   const [isDetailsChanged, setIsDetailsChanged] = useState<boolean>(false);
+  const [isPhoneChangeError, setIsPhoneChangeError] = useState<boolean>(false)
+  const [saving, setSaving] = useState<boolean>(false);
+  const [savingError, setSavingError] = useState<boolean>(false);
 
   const handleDetailsChange = (event: { target: { name: any; value: any } }) => {
     const newDetails = {...details, [event.target.name]: event.target.value};
@@ -58,6 +65,36 @@ const Account = () => {
 
   const openSucessModal = () => {
     setPhotoUploaded(true);
+  }
+
+  const saveDetails = async () => {
+    setSaving(true);
+
+    //Check if phone number is valid
+    const phoneNum = details.phoneNum;
+    const phoneNumRegex = /^[1-9]([\\s-]?\d){3,6}$/;
+    if (!phoneNumRegex.test(phoneNum)) {
+      setIsPhoneChangeError(true);
+      setSaving(false);
+      return;
+    }
+
+
+    try {
+      const userRef = doc(db, "users", currentUser?.userId);
+      await updateDoc(userRef, {
+        firstName: details.firstName,
+        lastName: details.lastName,
+        phoneNumber: details.phoneNum,
+        emailAddress: details.email,
+        lastUpdated: serverTimestamp()
+      });
+      setOpen(true);
+    } catch (error) {
+      console.error(error);
+      setSavingError(true);
+    }
+    setSaving(false);
   }
 
   useEffect(() => {
@@ -96,7 +133,7 @@ const Account = () => {
                 <AccountPhoto user={currentUser} uploadFile={uploadFile} updateProfile={updateProfile} openSuccessModal={openSucessModal}/>
               </Grid>
               <Grid item lg={8} md={6} xs={12}>
-                <AccountProfileDetails userInfo={details} isDetailsChanged={isDetailsChanged} handleDetailsChange={handleDetailsChange} />
+                <AccountProfileDetails userInfo={details} isDetailsChanged={isDetailsChanged} handleDetailsChange={handleDetailsChange} isPhoneChangeError={isPhoneChangeError} saveDetails={saveDetails} />
               </Grid>
             </Grid>
             <Loader loading={uploading || updating} />
@@ -107,18 +144,24 @@ const Account = () => {
               handleClose={() => setPhotoUploaded(false)}
             />
             <CustomAlert
-              open={isError}
+              open={isPhotoError}
               severity="error"
               message="There was an error with uploading your profile picture"
-              handleClose={() => setIsError(false)}
+              handleClose={() => setIsPhotoError(false)}
             />
-            <CustomModal 
+            <CustomAlert
               open={open}
+              severity="success"
+              message="Profile has been successfully updated"
               handleClose={() => setOpen(false)}
-              title="Changes saved?"
-              description="Exiting this page means that all of your changes will be lost? Do you wish to continue?"
-            
             />
+            <CustomAlert
+              open={savingError}
+              severity="error"
+              message="There was an error with saving your profile details"
+              handleClose={() => setSavingError(false)}
+            />
+            <Loader loading={saving} />
           </Container>
         ) : (
           <Loader loading={loading && !currentUser} />

@@ -14,6 +14,8 @@ type ProfileProps = {
   userInfo: UserInfo;
   isDetailsChanged: boolean;
   handleDetailsChange: (event: {    target: {        name: any;        value: any;    };}) => void;
+  isPhoneChangeError?: boolean;
+  saveDetails: () => void;
 }
 
 type UserInfo = {
@@ -23,9 +25,7 @@ type UserInfo = {
   phoneNum: string;
 }
 
-const AccountProfileDetails: React.FC<ProfileProps> = ({userInfo, isDetailsChanged, handleDetailsChange}) => {
-
-  // const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {};
+const AccountProfileDetails: React.FC<ProfileProps> = ({userInfo, isDetailsChanged, handleDetailsChange, isPhoneChangeError, saveDetails}) => {
 
   return (
     <form autoComplete="off" noValidate>
@@ -75,9 +75,11 @@ const AccountProfileDetails: React.FC<ProfileProps> = ({userInfo, isDetailsChang
                 label="Phone Number"
                 name="phoneNum"
                 onChange={handleDetailsChange}
-                type="number"
+                type="tel"
                 value={userInfo.phoneNum}
                 variant="outlined"
+                error={isPhoneChangeError}
+                helperText={isPhoneChangeError ? "Please enter a valid phone number" : ""}
               />
             </Grid>
           </Grid>
@@ -90,7 +92,7 @@ const AccountProfileDetails: React.FC<ProfileProps> = ({userInfo, isDetailsChang
             p: 2,
           }}
         >
-          <Button color="primary" variant="contained" disabled={!isDetailsChanged}>
+          <Button color="primary" variant="contained" disabled={!isDetailsChanged} onClick={saveDetails}>
             Save details
           </Button>
         </Box>
