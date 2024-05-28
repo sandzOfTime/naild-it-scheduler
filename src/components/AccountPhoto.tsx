@@ -21,11 +21,11 @@ import { getDisplayPhotoName } from "../utils/storage";
 type Props = {
   user: any;
   uploadFile: (storageRef: any, data: any, metadata?: any) => Promise<any>;
-  updateProfile: (updates: ProfileUpdate) => Promise<void>;
+  updateProfile: (profile: Profile) => Promise<boolean>;
   openSuccessModal: () => void;
 }
 
-type ProfileUpdate = {
+type Profile = {
   displayName?: string;
   photoUrl: string;
 }

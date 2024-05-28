@@ -14,7 +14,7 @@ import { useUpdateProfile } from "react-firebase-hooks/auth";
 import { useUploadFile } from "react-firebase-hooks/storage"
 import { useEffect, useState } from "react";
 
-import {doc, updateDoc, serverTimestamp} from "firebase/firestore";
+import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../App";
 
 import _ from "lodash";
@@ -28,8 +28,8 @@ type AccountDetails = {
 
 
 const Account = () => {
-  const [currentUser, loading] = useCurrentUser(auth); 
-  const [uploadFile, uploading, snapshot, uploadError] = useUploadFile();
+  const [currentUser, loading] = useCurrentUser(auth);
+  const [uploadFile, uploading, , uploadError] = useUploadFile();
   const [updateProfile, updating, updateError] = useUpdateProfile(auth);
   const [photoUploaded, setPhotoUploaded] = useState<boolean>(false)
   const [isPhotoError, setIsPhotoError] = useState<boolean>(!!uploadError || !!updateError);
@@ -53,8 +53,8 @@ const Account = () => {
   const [savingError, setSavingError] = useState<boolean>(false);
 
   const handleDetailsChange = (event: { target: { name: any; value: any } }) => {
-    const newDetails = {...details, [event.target.name]: event.target.value};
-    
+    const newDetails = { ...details, [event.target.name]: event.target.value };
+
     setIsDetailsChanged(!_.isEqual(newDetails, originalDetails));
 
     setDetails({
@@ -98,6 +98,7 @@ const Account = () => {
   }
 
   useEffect(() => {
+    console.log(currentUser)
     if (currentUser) {
       const currentUserDetails = {
         firstName: currentUser?.firstName,
@@ -111,7 +112,7 @@ const Account = () => {
     }
 
   }, [currentUser])
-  
+
 
   return (
     <>
@@ -130,7 +131,7 @@ const Account = () => {
             </Typography>
             <Grid container spacing={3}>
               <Grid item lg={4} md={6} xs={12}>
-                <AccountPhoto user={currentUser} uploadFile={uploadFile} updateProfile={updateProfile} openSuccessModal={openSucessModal}/>
+                <AccountPhoto user={currentUser} uploadFile={uploadFile} updateProfile={updateProfile} openSuccessModal={openSucessModal} />
               </Grid>
               <Grid item lg={8} md={6} xs={12}>
                 <AccountProfileDetails userInfo={details} isDetailsChanged={isDetailsChanged} handleDetailsChange={handleDetailsChange} isPhoneChangeError={isPhoneChangeError} saveDetails={saveDetails} />

@@ -13,7 +13,6 @@ import GlobalStyles from "@mui/material/GlobalStyles";
 import CssBaseline from "@mui/material/CssBaseline";
 import Box from "@mui/material/Box";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "../App";
 import { signOut } from "firebase/auth";
 
@@ -24,6 +23,7 @@ import Logo from "../assets/logo.png";
 import { useAppDispatch } from "../app/hooks";
 
 import { loadSpinner } from "../slices/authLoadSlice";
+import { useAuthState } from "react-firebase-hooks/auth";
 
 const NavBar: React.FC = () => {
   let navigate = useNavigate();
@@ -41,8 +41,8 @@ const NavBar: React.FC = () => {
   };
 
   const logout = () => {
-    signOut(auth);
     dispatch(loadSpinner());
+    signOut(auth);
     navigate("/");
   };
 
@@ -89,7 +89,7 @@ const NavBar: React.FC = () => {
           >
             Contact Us
           </Button>
-          {!user ? (
+          { !user || !user.emailVerified ? (
             <Link to="sign-in">
               <Button
                 variant="outlined"

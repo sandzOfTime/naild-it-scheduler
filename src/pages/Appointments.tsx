@@ -65,7 +65,7 @@ const Appointments = () => {
 
 
     useEffect(() => {
-
+        console.log(currentUser);
         if (!currentUser) return;
 
         const getService = async (serviceRef: DocumentReference) => {
@@ -92,7 +92,9 @@ const Appointments = () => {
                 setAppointments(appointments);
                 setFilteredAppointments(appointments);
             }
-        })
+        }).catch((error) => {
+            console.error(error);
+        });
     }, [currentUser, loading])
 
 

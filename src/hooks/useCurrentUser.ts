@@ -6,15 +6,15 @@ import { db } from "../App";
 
 const useCurrentUser = (auth: Auth) => {
   const [user] = useAuthState(auth);
-  const [currentUser, setCurrentUser] = useState<any>();
+  const [currentUser, setCurrentUser] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     if (user) {
-      console.log(user);
       const q = query(
         collection(db, "users"),
-        where("userId", "==", user?.uid)
+        where("userId", "==", user.uid),
+        where("isEmailVerified", "==", true)
       );
       getDocs(q).then((snapshot) => {
         setCurrentUser(snapshot?.docs[0]?.data());

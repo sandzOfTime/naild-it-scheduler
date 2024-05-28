@@ -2,10 +2,16 @@ import React, { useState, useEffect } from "react";
 import { green, red } from "@mui/material/colors";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorIcon from "@mui/icons-material/Error";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { doc, updateDoc } from "firebase/firestore";
 
 import MessageBlock from "../components/MessageBlock";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { auth, db } from "../App";
+import { applyActionCode } from "firebase/auth";
+import Loader from "../components/Loader";
+
+
 
 type Props = {
   actionCode: string | null;
@@ -14,23 +20,39 @@ type Props = {
 const VerifyEmail: React.FC<Props> = ({ actionCode }) => {
   let navigate = useNavigate();
   const [emailVerified, setemailVerified] = useState(false);
+  const [user] = useAuthState(auth);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const confirmEmail = async () => {
-      const { data } = await axios.post(
-        `${process.env.REACT_APP_EMAIL_VERIFY_URL}?key=${process.env.REACT_APP_FIREBASE_API_KEY}`,
-        {
-          oobCode: actionCode,
-        }
-      );
+      try {
+        await applyActionCode(auth, actionCode!);
 
-      setemailVerified(data?.emailVerified);
+
+        //Refresh user
+        await user?.reload()
+
+        console.log(user);
+
+        if (user?.emailVerified) {
+          const userRef = doc(db, "users", `${user?.uid}`);
+          await updateDoc(userRef, { isEmailVerified: true });
+          setemailVerified(true);
+          setLoading(false);
+        }
+
+      } catch (error) {
+        console.error(error);
+      }
+
     };
 
     confirmEmail().catch((error) => {
       console.error(error);
     });
-  }, [actionCode]);
+  }, [actionCode, user]);
+
+  if (loading) return <Loader loading={loading} />;
 
   return (
     <>
@@ -38,11 +60,11 @@ const VerifyEmail: React.FC<Props> = ({ actionCode }) => {
         <MessageBlock
           color={green[500]}
           heading="Success"
-          message="Your email has been verified! You can now sign in as a user"
+          message="Your email has been verified! You can now book an appointment"
           showButton={true}
-          buttonName="Go to Sign In"
+          buttonName="Go to Services"
           onClick={() => {
-            navigate("/sign-in");
+            navigate("/");
           }}
         >
           <CheckCircleIcon />

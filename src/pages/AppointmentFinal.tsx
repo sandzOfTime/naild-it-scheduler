@@ -33,7 +33,7 @@ const AppointmentFinal: React.FC = () => {
   const [open, setOpen] = useState(true);
   let location = useLocation() as LocationProps;
 
-  const handleClose = () => () => {
+  const handleClose = () => {
     setOpen(false);
   };
 

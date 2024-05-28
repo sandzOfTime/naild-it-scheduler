@@ -21,7 +21,7 @@ import moment, { Moment } from "moment";
 
 //Firebase
 import { firebaseApp } from "../App";
-import { getFirestore, doc, setDoc, addDoc, collection, getDocs, Timestamp} from "firebase/firestore";
+import { getFirestore, doc, addDoc, collection, getDocs, Timestamp} from "firebase/firestore";
 import { useDocumentOnce } from "react-firebase-hooks/firestore";
 
 //Components
@@ -107,8 +107,8 @@ const BookAppointment: React.FC = () => {
       selectedTime?.actual_time
     );
 
-    let fullName = `${user?.first_name} ${user?.last_name}`;
-    let email = user?.email_address;
+    let fullName = `${user?.firstName} ${user?.lastName}`;
+    let email = user?.emailAddress;
     let service = snapshot?.data()?.title;
     let time = selectedTime?.time_slot;
     let summary = `${service} for ${fullName}`;

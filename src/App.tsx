@@ -47,9 +47,10 @@ const App: FC = () => {
         <Route index element={<Services />} />
         <Route path="sign-in" element={<SignIn />} />
         <Route path="sign-up" element={<SignUp />} />
-        <Route path="services" element={<Services />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="sign-up-verify" element={<SignUpVerification />} />
         <Route path="auth/action" element={<AuthAction />} />
+        <Route path="services" element={<Services />} />
         <Route
           path="services/book/:serviceId"
           element={
@@ -58,7 +59,9 @@ const App: FC = () => {
             </RequireAuth>
           }
         />
-        <Route path="appointment-confirmed" element={<AppointmentFinal />} />
+        <Route path="appointment-confirmed" element={<RequireAuth><AppointmentFinal/></RequireAuth>} />
+        <Route path="my-account" element={<RequireAuth><Account /></RequireAuth>} />
+        <Route path="my-appointments" element={<RequireAuth><Appointments /></RequireAuth>} />
         <Route
           path="*"
           element={
@@ -67,9 +70,6 @@ const App: FC = () => {
             </main>
           }
         />
-        <Route path="my-account" element={<Account />} />
-        <Route path="my-appointments" element={<Appointments />} />
-        <Route path="forgot-password" element={<ForgotPassword />} />
       </Route>
     </Routes>
   );

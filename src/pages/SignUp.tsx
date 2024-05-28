@@ -25,7 +25,7 @@ import { auth } from "../App";
 
 //Firebase
 import {db} from "../App";
-import {addDoc, collection} from "firebase/firestore";
+import {doc, setDoc} from "firebase/firestore";
 
 type FormInput = {
   firstName: string;
@@ -43,7 +43,7 @@ export default function SignUp() {
   } = useForm<FormInput>();
 
   const [createUserWithEmailAndPassword, user, loading] =
-    useCreateUserWithEmailAndPassword(auth);
+    useCreateUserWithEmailAndPassword(auth, {sendEmailVerification: true});
 
   let navigate = useNavigate();
 
@@ -67,22 +67,16 @@ export default function SignUp() {
     }: any) => {
       try {
 
-        const userRef = await addDoc(collection(db, "users"), {
+        await setDoc(doc(db, "users", `${user?.user?.uid}`), {
           firstName: firstName,
           lastName: lastName,
           phoneNumber: phoneNumber,
           emailAddress: email,
+          isEmailVerified: false,
           userId: user?.user?.uid,
         });
 
-        if (userRef) {
-          console.log(userRef);
-          navigate("/", {
-            state: {
-              welcome_message: `Welcome ${firstName.capitalize()}! Happy to have you!`,
-            },
-          });
-        }
+          navigate("/sign-up-verify");
       } catch (error) {
         console.error(error);
       }

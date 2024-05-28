@@ -6,7 +6,7 @@ import { auth } from "../App";
 function RequireAuth({ children }: { children: JSX.Element }) {
   let location = useLocation();
 
-  if (!auth.currentUser) {
+  if (!auth.currentUser || !auth.currentUser.emailVerified) {
     return <Navigate to="/sign-in" state={{ from: location }} replace />;
   }
 
