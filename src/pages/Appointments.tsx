@@ -45,7 +45,7 @@ export type AppointmentProps = {
 
 
 const Appointments = () => {
-    const [tabValue, setTabValue] = useState<string>('1');
+    const [tabValue, setTabValue] = useState<string>('2');
     const [currentUser, loading] = useCurrentUser(auth);
     const [searchText, setSearchText] = useState<string>("");
     const [appointments, setAppointments] = useState<AppointmentProps[]>([]);

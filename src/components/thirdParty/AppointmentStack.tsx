@@ -56,7 +56,7 @@ export default function AppointmentStack({ image, title, location, date, price, 
             <AppointmentDialog
                 openDialog={openDialog}
                 handleClose={handleClose}
-                confirmActionText="Cancel this appointment"
+                confirmActionText="Cancel appointment"
                 prompt="Would you like to cancel this appointment?"
                 appointment={{ title, location, date, price, id }}
             />

@@ -23,11 +23,12 @@ import Logo from "../assets/logo.png";
 import { useAppDispatch } from "../app/hooks";
 
 import { loadSpinner } from "../slices/authLoadSlice";
-import { useAuthState } from "react-firebase-hooks/auth";
+import useCurrentUser from "../hooks/useCurrentUser";
+import Loader from "./Loader";
 
 const NavBar: React.FC = () => {
   let navigate = useNavigate();
-  const [user] = useAuthState(auth);
+  const [user, loading] = useCurrentUser(auth);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const dispatch = useAppDispatch();
 
@@ -89,7 +90,7 @@ const NavBar: React.FC = () => {
           >
             Contact Us
           </Button>
-          { !user || !user.emailVerified ? (
+          { !user || !user.isEmailVerified ? (
             <Link to="sign-in">
               <Button
                 variant="outlined"
@@ -108,8 +109,8 @@ const NavBar: React.FC = () => {
                 onClick={handleMenu}
                 color="inherit"
               >
-                <Avatar src={user?.photoURL || "#"} alt={user?.email || "user"}>
-                  {user.email && user.email.charAt(0).toUpperCase()}
+                <Avatar src={user?.photoURL || "#"} alt={user?.emailAddress || "user"}>
+                  {user && user?.firstName.charAt(0).toUpperCase()}
                 </Avatar>
               </IconButton>
               <Menu
@@ -134,6 +135,7 @@ const NavBar: React.FC = () => {
             </Box>
           )}
         </Toolbar>
+       <Loader loading={loading} />
       </AppBar>
     </>
   );

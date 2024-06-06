@@ -32,9 +32,9 @@ type AppointmentDialogProps = {
             />
           </DialogContent>
           <DialogActions>
-            <Button onClick={handleClose}>Cancel</Button>
-            {!confirmAction ? <Button onClick={() => handleCancel(appointment)}>{confirmActionText}</Button> :
-            <Button onClick={confirmAction}>{confirmActionText}</Button>}
+            <Button variant="outlined" onClick={handleClose}>Keep it</Button>
+            {!confirmAction ? <Button variant="contained" color="error" onClick={() => handleCancel(appointment)}>{confirmActionText}</Button> :
+            <Button variant="contained" color="error" onClick={confirmAction}>{confirmActionText}</Button>}
           </DialogActions>
         </Dialog>
     </>;
