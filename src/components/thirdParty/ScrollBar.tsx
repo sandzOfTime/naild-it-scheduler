@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { memo, forwardRef, ReactNode } from 'react';
 
 import Box from '@mui/material/Box';
