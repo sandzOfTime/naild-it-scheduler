@@ -65,7 +65,7 @@ const AppointmentModal: React.FC<CardProps> = ({
               </Typography>
             </Grid>
             <Grid item>
-              <Typography variant="subtitle2">
+              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
                 {prompt}
               </Typography>
             </Grid>

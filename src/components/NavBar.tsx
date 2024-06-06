@@ -85,12 +85,12 @@ const NavBar: React.FC = () => {
           </Link>
           <Box sx={{ flexGrow: 1 }} />
           <Button
-            onClick={() => {}}
+            onClick={() => { }}
             sx={{ my: 2, color: "white", display: "block", mr: 2 }}
           >
             Contact Us
           </Button>
-          { !user || !user.isEmailVerified ? (
+          {!user || !user.isEmailVerified ? (
             <Link to="sign-in">
               <Button
                 variant="outlined"
@@ -109,9 +109,9 @@ const NavBar: React.FC = () => {
                 onClick={handleMenu}
                 color="inherit"
               >
-                <Avatar src={user?.photoURL || "#"} alt={user?.emailAddress || "user"}>
-                  {user && user?.firstName.charAt(0).toUpperCase()}
-                </Avatar>
+                {!user?.photoUrl ? (<Avatar>{user?.firstName.charAt(0).toUpperCase()}</Avatar>) : (
+                  <Avatar src={user?.photoUrl} alt={user?.emailAddress} />
+                )}
               </IconButton>
               <Menu
                 id="menu-appbar"
@@ -135,7 +135,7 @@ const NavBar: React.FC = () => {
             </Box>
           )}
         </Toolbar>
-       <Loader loading={loading} />
+        <Loader loading={loading} />
       </AppBar>
     </>
   );
