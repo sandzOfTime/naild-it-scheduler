@@ -21,6 +21,7 @@ const useCurrentUser = (auth: Auth) => {
         setLoading(false);
       });
     }
+    setLoading(false);
   }, [user, loading]);
 
   return [currentUser, loading];
