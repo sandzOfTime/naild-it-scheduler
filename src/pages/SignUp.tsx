@@ -73,6 +73,7 @@ export default function SignUp() {
           phoneNumber: phoneNumber,
           emailAddress: email,
           isEmailVerified: false,
+          authProvider: "BasicAuth",
           userId: user?.user?.uid,
         });
 
@@ -222,3 +223,4 @@ export default function SignUp() {
     </>
   );
 }
+

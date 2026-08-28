@@ -9,6 +9,7 @@ import Box from "@mui/material/Box";
 import AccountCircleSharpIcon from "@mui/icons-material/AccountCircleSharp";
 import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
+import Divider from '@mui/material/Divider';
 
 //Components
 import Loader from "../components/Loader";
@@ -18,7 +19,15 @@ import ValidatedInput from "../components/ValidatedInput";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useSignInWithEmailAndPassword } from "react-firebase-hooks/auth";
-import { auth } from "../App";
+import {
+  FacebookAuthProvider,
+  GoogleAuthProvider,
+  User,
+  signInWithPopup,
+} from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
+import { auth, db } from "../App";
+import { FacebookIcon, GoogleIcon } from "../utils/CustomIcons";
 
 type FormInput = {
   email: string;
@@ -39,11 +48,71 @@ export default function SignIn() {
   } = useForm<FormInput>();
 
   const [open, setopen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState(
+    "We had an error with your attempt to sign in. Please try again."
+  );
+  const [socialLoading, setSocialLoading] = useState(false);
   const [signInWithEmailAndPassword, user, loading, error] =
     useSignInWithEmailAndPassword(auth);
 
+  const syncSocialUser = async (signedInUser: User) => {
+    const [firstName = "", ...lastNameParts] =
+      signedInUser.displayName?.split(" ") || [];
+    const providerId = signedInUser.providerData[0]?.providerId;
+    const authProvider =
+      providerId === "facebook.com" ? "Facebook" : "Google";
+
+    await setDoc(
+      doc(db, "users", signedInUser.uid),
+      {
+        firstName,
+        lastName: lastNameParts.join(" "),
+        phoneNumber: "",
+        emailAddress: signedInUser.email || "",
+        isEmailVerified: signedInUser.emailVerified,
+        authProvider,
+        userId: signedInUser.uid,
+      },
+      { merge: true }
+    );
+  };
+
+  const signInWithSocialProvider = async (
+    provider: GoogleAuthProvider | FacebookAuthProvider
+  ) => {
+    setSocialLoading(true);
+
+    try {
+      const { user: signedInUser } = await signInWithPopup(auth, provider);
+      await syncSocialUser(signedInUser);
+    } catch (socialError) {
+      console.error(socialError);
+      setAlertMessage(
+        "We couldn't sign you in with that provider. Please try again."
+      );
+      setopen(true);
+    } finally {
+      setSocialLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    await signInWithSocialProvider(provider);
+  };
+
+  const handleFacebookSignIn = async () => {
+    const provider = new FacebookAuthProvider();
+    provider.setCustomParameters({ display: "popup" });
+    await signInWithSocialProvider(provider);
+  };
+
   const onSubmit = (data: FormInput) => {
     const { email, password } = data;
+    setAlertMessage(
+      "We had an error with your attempt to sign in. Please try again."
+    );
     signInWithEmailAndPassword(email, password);
   };
 
@@ -70,6 +139,9 @@ export default function SignIn() {
     }
 
     if (error) {
+      setAlertMessage(
+        "We had an error with your attempt to sign in. Please try again."
+      );
       setopen(true);
     }
   }, [user, error, from, navigate]);
@@ -126,7 +198,7 @@ export default function SignIn() {
               control={<Checkbox value="remember" color="primary" />}
               label="Remember me"
             />
-            {loading ? (
+            {loading || socialLoading ? (
               <Button
                 type="submit"
                 fullWidth
@@ -158,13 +230,34 @@ export default function SignIn() {
                 </Typography>
               </Grid>
             </Grid>
+          <Divider sx={{mt: 2}}>or</Divider>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 3 }}>
+            <Button
+              fullWidth
+              variant="outlined"
+              onClick={handleGoogleSignIn}
+              startIcon={<GoogleIcon />}
+              disabled={loading || socialLoading}
+            >
+              Sign in with Google
+            </Button>
+            <Button
+              fullWidth
+              variant="outlined"
+              onClick={handleFacebookSignIn}
+              startIcon={<FacebookIcon />}
+              disabled={loading || socialLoading}
+            >
+              Sign in with Facebook
+            </Button>
+          </Box>
           </Box>
         </Box>
-        <Loader loading={loading} />
+        <Loader loading={loading || socialLoading} />
         <CustomAlert
           open={open}
           severity="error"
-          message="We had an error with your attempt to sign in. Please try again."
+          message={alertMessage}
           handleClose={handleClose}
         />
       </Container>
