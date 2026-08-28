@@ -23,9 +23,10 @@ import {
   FacebookAuthProvider,
   GoogleAuthProvider,
   User,
+  signOut,
   signInWithPopup,
 } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+import { collection, doc, getDocs, query, setDoc, where } from "firebase/firestore";
 import { auth, db } from "../App";
 import { FacebookIcon, GoogleIcon } from "../utils/CustomIcons";
 
@@ -55,12 +56,38 @@ export default function SignIn() {
   const [signInWithEmailAndPassword, user, loading, error] =
     useSignInWithEmailAndPassword(auth);
 
+  const ensureEmailIsAvailable = async (
+    email: string,
+    currentUserId?: string
+  ) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUsersQuery = query(
+      collection(db, "users"),
+      where("emailAddress", "==", normalizedEmail)
+    );
+    const existingUsersSnapshot = await getDocs(existingUsersQuery);
+    const conflictingUser = existingUsersSnapshot.docs.find(
+      (snapshot) => snapshot.id !== currentUserId
+    );
+
+    if (conflictingUser) {
+      throw new Error("A user with this email address already exists.");
+    }
+  };
+
   const syncSocialUser = async (signedInUser: User) => {
+    if (!signedInUser.email) {
+      throw new Error("We couldn't read an email address from that provider.");
+    }
+
     const [firstName = "", ...lastNameParts] =
       signedInUser.displayName?.split(" ") || [];
     const providerId = signedInUser.providerData[0]?.providerId;
     const authProvider =
       providerId === "facebook.com" ? "Facebook" : "Google";
+    const normalizedEmail = signedInUser.email.trim().toLowerCase();
+
+    await ensureEmailIsAvailable(normalizedEmail, signedInUser.uid);
 
     await setDoc(
       doc(db, "users", signedInUser.uid),
@@ -68,7 +95,7 @@ export default function SignIn() {
         firstName,
         lastName: lastNameParts.join(" "),
         phoneNumber: "",
-        emailAddress: signedInUser.email || "",
+        emailAddress: normalizedEmail,
         isEmailVerified: signedInUser.emailVerified,
         authProvider,
         userId: signedInUser.uid,
@@ -87,8 +114,11 @@ export default function SignIn() {
       await syncSocialUser(signedInUser);
     } catch (socialError) {
       console.error(socialError);
+      await signOut(auth).catch(console.error);
       setAlertMessage(
-        "We couldn't sign you in with that provider. Please try again."
+        socialError instanceof Error
+          ? socialError.message
+          : "We couldn't sign you in with that provider. Please try again."
       );
       setopen(true);
     } finally {
