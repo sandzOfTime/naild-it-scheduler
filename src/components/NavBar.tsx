@@ -32,6 +32,8 @@ const NavBar: React.FC = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const dispatch = useAppDispatch();
 
+  console.log(user);
+
   const handleMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     console.log(event);
@@ -41,9 +43,9 @@ const NavBar: React.FC = () => {
     setAnchorEl(null);
   };
 
-  const logout = () => {
+  const logout = async () => {
     dispatch(loadSpinner());
-    signOut(auth);
+    await signOut(auth);
     navigate("/");
   };
 

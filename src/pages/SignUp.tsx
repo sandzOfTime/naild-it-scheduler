@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import axios from "axios";
 import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -21,13 +22,6 @@ import Loader from "../components/Loader";
 import CustomAlert from "../components/CustomAlert";
 import ValidatedInput from "../components/ValidatedInput";
 
-import { useCreateUserWithEmailAndPassword } from "react-firebase-hooks/auth";
-import { auth } from "../App";
-
-//Firebase
-import {db} from "../App";
-import { collection, doc, getDocs, query, setDoc, where } from "firebase/firestore";
-
 type FormInput = {
   firstName: string;
   lastName: string;
@@ -47,8 +41,7 @@ export default function SignUp() {
   const [alertMessage, setAlertMessage] = useState(
     "We couldn't create your account. Please try again."
   );
-  const [createUserWithEmailAndPassword, user, loading] =
-    useCreateUserWithEmailAndPassword(auth, {sendEmailVerification: true});
+  const [loading, setLoading] = useState(false);
 
   let navigate = useNavigate();
 
@@ -63,82 +56,56 @@ export default function SignUp() {
     setOpen(false);
   };
 
-  const ensureEmailIsAvailable = async (
-    email: string,
-    currentUserId?: string
-  ) => {
-    const normalizedEmail = email.trim().toLowerCase();
-    const existingUsersQuery = query(
-      collection(db, "users"),
-      where("emailAddress", "==", normalizedEmail)
-    );
-    const existingUsersSnapshot = await getDocs(existingUsersQuery);
-    const conflictingUser = existingUsersSnapshot.docs.find(
-      (snapshot) => snapshot.id !== currentUserId
-    );
-
-    if (conflictingUser) {
-      throw new Error("A user with this email address already exists.");
-    }
-  };
-
   const onSubmit = async (data: FormInput) => {
-    const { email, password } = data;
+    setLoading(true);
+    setOpen(false);
 
     try {
-      setAlertMessage("We couldn't create your account. Please try again.");
-      await ensureEmailIsAvailable(email);
+      // The backend creates the auth user, profile, and verification email.
+      const { data: result } = await axios.post(
+        "https://us-central1-naild-it-scheduler.cloudfunctions.net/api/create-user",
+        {
+          ...data,
+          email: data.email.trim().toLowerCase(),
+        }
+      );
 
-      //Attempt to create user and store user data in Database
-      await createUserWithEmailAndPassword(email.trim().toLowerCase(), password);
+      // Expected success response: { user: { uid: string } }.
+      if (
+        result?.success === false ||
+        result?.error ||
+        typeof result?.user?.uid !== "string" ||
+        !result.user.uid.trim()
+      ) {
+        throw new Error(
+          typeof result?.error === "string"
+            ? result.error
+            : result?.error?.message ||
+              result?.message ||
+              "We couldn't create your account. Please try again."
+        );
+      }
+
+      navigate("/sign-up-verify");
     } catch (error) {
-      console.error(error);
+      const response = axios.isAxiosError(error) ? error.response?.data : undefined;
+      const backendMessage =
+        typeof response?.error === "string"
+          ? response.error
+          : response?.error?.message || response?.message;
+
       setAlertMessage(
-        error instanceof Error
+        typeof backendMessage === "string" && backendMessage
+          ? backendMessage
+          : error instanceof Error
           ? error.message
           : "We couldn't create your account. Please try again."
       );
       setOpen(true);
+    } finally {
+      setLoading(false);
     }
   };
-
-  useEffect(() => {
-    const createUser = async ({
-      firstName,
-      lastName,
-      email,
-      phoneNumber,
-    }: any) => {
-      try {
-        const normalizedEmail = email.trim().toLowerCase();
-        await ensureEmailIsAvailable(normalizedEmail, user?.user?.uid);
-
-        await setDoc(doc(db, "users", `${user?.user?.uid}`), {
-          firstName: firstName,
-          lastName: lastName,
-          phoneNumber: phoneNumber,
-          emailAddress: normalizedEmail,
-          isEmailVerified: false,
-          authProvider: "BasicAuth",
-          userId: user?.user?.uid,
-        });
-
-          navigate("/sign-up-verify");
-      } catch (error) {
-        console.error(error);
-        setAlertMessage(
-          error instanceof Error
-            ? error.message
-            : "We couldn't create your account. Please try again."
-        );
-        setOpen(true);
-      }
-    };
-
-    if (user) {
-      createUser(control?._formValues).catch(console.error);
-    }
-  }, [user, control?._formValues, navigate]);
 
   return (
     <>
@@ -241,7 +208,7 @@ export default function SignUp() {
                 />
               </Grid>
             </Grid>
-            {loading && !user ? (
+            {loading ? (
               <Button
                 type="submit"
                 fullWidth

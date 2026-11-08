@@ -271,15 +271,6 @@ export default function SignIn() {
             >
               Sign in with Google
             </Button>
-            <Button
-              fullWidth
-              variant="outlined"
-              onClick={handleFacebookSignIn}
-              startIcon={<FacebookIcon />}
-              disabled={loading || socialLoading}
-            >
-              Sign in with Facebook
-            </Button>
           </Box>
           </Box>
         </Box>

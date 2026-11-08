@@ -6,6 +6,7 @@ import { db } from "../App";
 
 const useCurrentUser = (auth: Auth) => {
   const [user] = useAuthState(auth);
+  console.log(user);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -28,3 +29,8 @@ const useCurrentUser = (auth: Auth) => {
 };
 
 export default useCurrentUser;
+
+
+
+
+// FB sign in - https://naild-it-scheduler.firebaseapp.com/__/auth/handler
