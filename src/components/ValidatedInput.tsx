@@ -46,7 +46,15 @@ const ValidatedInput: React.FC<FormProps> = ({
             autoFocus
             name={name}
             value={value}
-            onChange={onChange}
+            onChange={(event) => {
+              if (
+                rules.maxLength === undefined ||
+                event.target.value.length <= rules.maxLength
+              ) {
+                onChange(event);
+              }
+            }}
+            inputProps={{ maxLength: rules.maxLength }}
             error={error}
             helperText={error && errorText}
             margin={margin}

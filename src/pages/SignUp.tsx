@@ -61,9 +61,14 @@ export default function SignUp() {
     setOpen(false);
 
     try {
+      const cloudApiUrl = process.env.REACT_APP_CLOUD_API_URL;
+      if (!cloudApiUrl) {
+        throw new Error("The signup service is not configured. Please try again later.");
+      }
+
       // The backend creates the auth user, profile, and verification email.
       const { data: result } = await axios.post(
-        "https://us-central1-naild-it-scheduler.cloudfunctions.net/api/create-user",
+        `${cloudApiUrl.replace(/\/+$/, "")}/create-user`,
         {
           ...data,
           email: data.email.trim().toLowerCase(),
