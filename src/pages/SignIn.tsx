@@ -28,7 +28,7 @@ import {
 } from "firebase/auth";
 import { collection, doc, getDocs, query, setDoc, where } from "firebase/firestore";
 import { auth, db } from "../App";
-import { FacebookIcon, GoogleIcon } from "../utils/CustomIcons";
+import { GoogleIcon } from "../utils/CustomIcons";
 
 type FormInput = {
   email: string;
@@ -132,11 +132,11 @@ export default function SignIn() {
     await signInWithSocialProvider(provider);
   };
 
-  const handleFacebookSignIn = async () => {
-    const provider = new FacebookAuthProvider();
-    provider.setCustomParameters({ display: "popup" });
-    await signInWithSocialProvider(provider);
-  };
+  // const handleFacebookSignIn = async () => {
+  //   const provider = new FacebookAuthProvider();
+  //   provider.setCustomParameters({ display: "popup" });
+  //   await signInWithSocialProvider(provider);
+  // };
 
   const onSubmit = (data: FormInput) => {
     const { email, password } = data;
