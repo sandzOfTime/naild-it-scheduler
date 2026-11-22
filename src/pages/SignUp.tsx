@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { useCreateUserWithEmailAndPassword } from "react-firebase-hooks/auth";
+import { auth } from "../App";
 import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -31,6 +33,9 @@ type FormInput = {
 };
 
 export default function SignUp() {
+  const [createUserWithEmailAndPassword] =
+    useCreateUserWithEmailAndPassword(auth);
+
   const {
     handleSubmit,
     formState: { errors },
@@ -66,12 +71,22 @@ export default function SignUp() {
         throw new Error("The signup service is not configured. Please try again later.");
       }
 
-      // The backend creates the auth user, profile, and verification email.
+      const email = data.email.trim().toLowerCase();
+      const credentials = await createUserWithEmailAndPassword(
+        email,
+        data.password
+      );
+
+      if (!credentials) {
+        throw new Error("We couldn't create your account. Please try again.");
+      }
+
+      // Complete backend signup after Firebase creates the auth user.
       const { data: result } = await axios.post(
         `${cloudApiUrl.replace(/\/+$/, "")}/create-user`,
         {
           ...data,
-          email: data.email.trim().toLowerCase(),
+          email,
         }
       );
 
