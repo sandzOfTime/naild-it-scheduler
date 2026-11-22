@@ -111,7 +111,7 @@ const NavBar: React.FC = () => {
                 onClick={handleMenu}
                 color="inherit"
               >
-                {!user?.photoUrl ? (<Avatar>{user?.firstName.charAt(0).toUpperCase()}</Avatar>) : (
+                {!user?.photoUrl ? (<Avatar>{user?.firstName?.charAt(0).toUpperCase()}</Avatar>) : (
                   <Avatar src={user?.photoUrl} alt={user?.emailAddress} />
                 )}
               </IconButton>
