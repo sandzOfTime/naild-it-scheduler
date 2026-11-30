@@ -99,6 +99,7 @@ export default function SignIn() {
         isEmailVerified: signedInUser.emailVerified,
         authProvider,
         userId: signedInUser.uid,
+        photoUrl: ""
       },
       { merge: true }
     );
@@ -213,6 +214,7 @@ export default function SignIn() {
               }}
               margin="normal"
               type="email"
+              autoFocus={true}
             />
             <ValidatedInput
               label="Password"
