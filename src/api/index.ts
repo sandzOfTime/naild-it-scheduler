@@ -29,7 +29,7 @@ import {db} from "../App";
 export const getAvailableTimes = async (date: any) => {
     const q = query(collection(db, "store_hours"), where("day_index", "==", moment(date).day()));
     const storeHoursSnapshot = await getDocs(q);
-    const selected_day = storeHoursSnapshot.docs[0].data();
+    const selected_day = storeHoursSnapshot.docs[0]?.data();
 
     let start = moment(date).hour(selected_day?.start_time).minute(0);
     let avail_times = []

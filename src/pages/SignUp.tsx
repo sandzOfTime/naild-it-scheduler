@@ -160,6 +160,7 @@ export default function SignUp() {
                   control={control}
                   errorText="Please provide a valid First Name"
                   rules={{ required: true }}
+                  autoFocus={true}
                 />
               </Grid>
               <Grid item xs={12} sm={6}>

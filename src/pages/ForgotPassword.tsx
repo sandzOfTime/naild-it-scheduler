@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import axios from "axios";
 import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -15,8 +16,6 @@ import CustomAlert from "../components/CustomAlert";
 
 import { Link} from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { useSendPasswordResetEmail } from "react-firebase-hooks/auth";
-import { auth } from "../App";
 import ValidatedInput from "../components/ValidatedInput";
 
 type FormInput = {
@@ -31,21 +30,54 @@ export default function ForgotPassword() {
     } = useForm<FormInput>();
 
     const [open, setopen] = useState(false);
-    const [sendPasswordResetEmail, sending, sendingError] = useSendPasswordResetEmail(
-        auth
+    const [sending, setSending] = useState(false);
+    const [alertMessage, setAlertMessage] = useState(
+        "We had an error with your attempt to reset your password. Please try again."
     );
     const [passwordWasReset, setpasswordWasReset] = useState<boolean>(false);
 
     const onSubmit = async (data: FormInput) => {
-        const { email } = data;
+        setSending(true);
+        setopen(false);
+
         try {
-            await sendPasswordResetEmail(email);
+            const cloudApiUrl = process.env.REACT_APP_CLOUD_API_URL;
+            if (!cloudApiUrl) {
+                throw new Error("The password reset service is not configured. Please try again later.");
+            }
+
+            const { data: result } = await axios.post(
+                `${cloudApiUrl.replace(/\/+$/, "")}/password-reset`,
+                { email: data.email.trim().toLowerCase() }
+            );
+
+            if (result?.success === false || result?.error) {
+                throw new Error(
+                    typeof result?.error === "string"
+                        ? result.error
+                        : result?.error?.message || result?.message ||
+                          "We had an error with your attempt to reset your password. Please try again."
+                );
+            }
+
             setpasswordWasReset(true);
         } catch (error) {
-            console.error(error);
-            if (sendingError) {
-                setopen(true);
-            }
+            const response = axios.isAxiosError(error) ? error.response?.data : undefined;
+            const backendMessage =
+                typeof response?.error === "string"
+                    ? response.error
+                    : response?.error?.message || response?.message;
+
+            setAlertMessage(
+                typeof backendMessage === "string" && backendMessage
+                    ? backendMessage
+                    : error instanceof Error
+                    ? error.message
+                    : "We had an error with your attempt to reset your password. Please try again."
+            );
+            setopen(true);
+        } finally {
+            setSending(false);
         }
     };
 
@@ -107,6 +139,7 @@ const handleClose = (
                                 type="submit"
                                 fullWidth
                                 variant="contained"
+                                disabled={sending}
                                 sx={{ mt: 3, mb: 2 }}
                             >
                                 Reset Password
@@ -131,7 +164,7 @@ const handleClose = (
                 <CustomAlert
                     open={open}
                     severity="error"
-                    message="We had an error with your attempt to reset your password. Please try again."
+                    message={alertMessage}
                     handleClose={handleClose}
                 />
             </Container>

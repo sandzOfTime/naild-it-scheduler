@@ -9,6 +9,7 @@ type FormProps = {
   errorText: string;
   rules: Rules;
   control: any;
+  autoFocus?: boolean;
   margin?: "normal";
   type?: string;
   startAdornment?: React.ReactNode;
@@ -27,6 +28,7 @@ const ValidatedInput: React.FC<FormProps> = ({
   id,
   error,
   control,
+  autoFocus = false,
   errorText,
   rules,
   margin,
@@ -43,7 +45,7 @@ const ValidatedInput: React.FC<FormProps> = ({
             fullWidth
             id={id}
             label={label}
-            autoFocus
+            autoFocus={autoFocus}
             name={name}
             value={value}
             onChange={(event) => {
