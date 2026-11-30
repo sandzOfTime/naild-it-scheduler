@@ -61,7 +61,6 @@ const ResetPassword: React.FC<ActionProps> = ({actionCode}) => {
                 if (actionCode) {
                     const email = await verifyPasswordResetCode(auth, actionCode);
                     if (email) {
-                    console.log('Password reset code is valid for email:', email);
                     await confirmPasswordReset(auth, actionCode, newPassword);
                     setPasswordWasReset(true);
                     setResetting(false);
