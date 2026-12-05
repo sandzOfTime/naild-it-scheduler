@@ -32,9 +32,11 @@ type Profile = {
 
 
 
-const AccountProfile: React.FC<Props> = ({user, uploadFile, updateProfile, openSuccessModal}) => {
+const AccountPhoto: React.FC<Props> = ({user, uploadFile, updateProfile, openSuccessModal}) => {
   const ref = storageRef(storage, getDisplayPhotoName(user?.firstName, user?.lastName))
   const [photo, setPhoto] = useState<string>("");
+
+  console.log(user);
   
 
   //Get current user
@@ -79,7 +81,7 @@ const AccountProfile: React.FC<Props> = ({user, uploadFile, updateProfile, openS
             }}
           />
           <Typography color="textPrimary" gutterBottom variant="h5">
-            {`${firstName} ${lastName.split("")[0].toUpperCase()}`}
+            {`${firstName} ${lastName.split("")[0]?.toUpperCase()}`}
           </Typography>
           {/* <Typography color="textSecondary" variant="body2">
             {`${user.city} ${user.country}`}
@@ -108,4 +110,4 @@ const AccountProfile: React.FC<Props> = ({user, uploadFile, updateProfile, openS
   );
 };
 
-export default AccountProfile;
+export default AccountPhoto;
