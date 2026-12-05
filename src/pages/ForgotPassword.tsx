@@ -155,7 +155,7 @@ const handleClose = (
                     (<Stack sx={{ width: '100%', mt: 5 }} spacing={2}>
                         <Alert severity="success">Password reset email has been sent!</Alert>
                         <Typography align="center" variant="body1" gutterBottom sx={{ mb: 5, mt: 2 }}>
-                            A password reset email has been sent to your inbox.
+                            If your email address is registered with us, you will receive a password reset email shortly. Please check your inbox and follow the instructions to reset your password.
                         </Typography>
                     </Stack>)}
                     
