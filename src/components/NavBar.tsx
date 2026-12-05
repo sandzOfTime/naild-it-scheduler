@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import AppBar from "@mui/material/AppBar";
 
 import Toolbar from "@mui/material/Toolbar";
@@ -20,9 +20,9 @@ import { signOut } from "firebase/auth";
 import Logo from "../assets/logo.png";
 
 //Redux Hooks
-import { useAppDispatch } from "../app/hooks";
+import { useAppDispatch, useAppSelector } from "../app/hooks";
 
-import { loadSpinner } from "../slices/authLoadSlice";
+import { loadSpinner, stopSpinner } from "../slices/authLoadSlice";
 import useCurrentUser from "../hooks/useCurrentUser";
 import Loader from "./Loader";
 
@@ -31,6 +31,15 @@ const NavBar: React.FC = () => {
   const [user, loading] = useCurrentUser(auth);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const dispatch = useAppDispatch();
+  const authLoading = useAppSelector((state) => state.authLoad.loading);
+  const [logoutComplete, setLogoutComplete] = useState(false);
+
+  useEffect(() => {
+    if (logoutComplete && !authLoading && !loading && !user) {
+      setLogoutComplete(false);
+      navigate("/");
+    }
+  }, [logoutComplete, authLoading, loading, user, navigate]);
 
   console.log(user);
 
@@ -44,9 +53,16 @@ const NavBar: React.FC = () => {
   };
 
   const logout = async () => {
+    setAnchorEl(null);
     dispatch(loadSpinner());
-    await signOut(auth);
-    navigate("/");
+    try {
+      await signOut(auth);
+      setLogoutComplete(true);
+    } catch (error) {
+      console.error("Unable to sign out:", error);
+    } finally {
+      dispatch(stopSpinner());
+    }
   };
 
   const goToAccount = () => {
@@ -137,7 +153,7 @@ const NavBar: React.FC = () => {
             </Box>
           )}
         </Toolbar>
-        <Loader loading={loading} />
+        <Loader loading={loading || authLoading} />
       </AppBar>
     </>
   );

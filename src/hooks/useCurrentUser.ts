@@ -1,36 +1,67 @@
 import { Auth } from "firebase/auth";
-import { collection, query, where, getDocs } from "firebase/firestore";
-import { useState, useEffect } from "react";
+import { collection, query, where, onSnapshot, DocumentData } from "firebase/firestore";
+import { useState, useEffect, useMemo } from "react";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { db } from "../App";
 
 const useCurrentUser = (auth: Auth) => {
-  const [user] = useAuthState(auth);
-  console.log(user);
-  const [currentUser, setCurrentUser] = useState<any>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [user, authLoading] = useAuthState(auth);
+  const [profile, setProfile] = useState<{
+    uid: string;
+    data: DocumentData | null;
+  } | null>(null);
 
   useEffect(() => {
-    if (user) {
-      const q = query(
-        collection(db, "users"),
-        where("userId", "==", user.uid),
-        where("isEmailVerified", "==", true)
-      );
-      getDocs(q).then((snapshot) => {
-        setCurrentUser(snapshot?.docs[0]?.data());
-        setLoading(false);
-      });
-    }
-    setLoading(false);
-  }, [user, loading]);
+    setProfile(null);
+    if (!user) return;
 
-  return [currentUser, loading];
+    let active = true;
+    const q = query(
+      collection(db, "users"),
+      where("userId", "==", user.uid)
+    );
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        if (active) {
+          setProfile({ uid: user.uid, data: snapshot.docs[0]?.data() ?? null });
+        }
+      },
+      (error) => {
+        console.error("Unable to retrieve the current user profile:", error);
+        if (active) {
+          setProfile({ uid: user.uid, data: null });
+        }
+      }
+    );
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [user]);
+
+  const currentUser = useMemo(() => {
+    if (!user) return null;
+
+    const [firstName = "", ...lastName] = (user.displayName || "").split(" ");
+    return {
+      ...user,
+      firstName,
+      lastName: lastName.join(" "),
+      emailAddress: user.email || "",
+      phoneNumber: user.phoneNumber || "",
+      photoUrl: user.photoURL || "",
+      ...(profile?.uid === user.uid ? profile.data : {}),
+      // Firebase Auth determines the session and verification status.
+      uid: user.uid,
+      userId: user.uid,
+      isEmailVerified: user.emailVerified,
+    };
+  }, [user, profile]);
+
+  const loading = authLoading || (!!user && profile?.uid !== user.uid);
+  return [currentUser, loading] as const;
 };
 
 export default useCurrentUser;
-
-
-
-
-// FB sign in - https://naild-it-scheduler.firebaseapp.com/__/auth/handler

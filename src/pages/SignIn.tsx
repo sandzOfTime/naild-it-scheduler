@@ -15,6 +15,7 @@ import Divider from '@mui/material/Divider';
 import Loader from "../components/Loader";
 import CustomAlert from "../components/CustomAlert";
 import ValidatedInput from "../components/ValidatedInput";
+import useCurrentUser from "../hooks/useCurrentUser";
 
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -53,8 +54,9 @@ export default function SignIn() {
     "We had an error with your attempt to sign in. Please try again."
   );
   const [socialLoading, setSocialLoading] = useState(false);
-  const [signInWithEmailAndPassword, user, loading, error] =
+  const [signInWithEmailAndPassword, , loading, error] =
     useSignInWithEmailAndPassword(auth);
+  const [user, currentUserLoading] = useCurrentUser(auth);
 
   const ensureEmailIsAvailable = async (
     email: string,
@@ -165,7 +167,7 @@ export default function SignIn() {
   };
 
   useEffect(() => {
-    if (user) {
+    if (user && !currentUserLoading && !socialLoading) {
       navigate(from);
     }
 
@@ -175,7 +177,7 @@ export default function SignIn() {
       );
       setopen(true);
     }
-  }, [user, error, from, navigate]);
+  }, [user, currentUserLoading, socialLoading, error, from, navigate]);
 
   return (
     <>

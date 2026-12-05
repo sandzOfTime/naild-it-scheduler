@@ -68,6 +68,7 @@ const Account = () => {
   }
 
   const saveDetails = async () => {
+    if (!currentUser) return;
     setSaving(true);
 
     //Check if phone number is valid
@@ -81,7 +82,7 @@ const Account = () => {
 
 
     try {
-      const userRef = doc(db, "users", currentUser?.userId);
+      const userRef = doc(db, "users", currentUser.userId);
       await updateDoc(userRef, {
         firstName: details.firstName,
         lastName: details.lastName,
