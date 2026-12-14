@@ -35,10 +35,6 @@ const NavBar: React.FC = () => {
   const [logoutComplete, setLogoutComplete] = useState(false);
 
   useEffect(() => {
-    console.log("logoutComplete:", logoutComplete);
-    console.log("authLoading:", authLoading);
-    console.log("loading:", loading);
-    console.log("user:", user);
     if (logoutComplete && !authLoading && !loading && !user) {
       setLogoutComplete(false);
       navigate("/");

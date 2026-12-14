@@ -167,7 +167,7 @@ export default function SignIn() {
   };
 
   useEffect(() => {
-    if (user && !currentUserLoading && !socialLoading) {
+    if (user?.isEmailVerified && !currentUserLoading && !socialLoading) {
       navigate(from);
     }
 
