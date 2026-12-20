@@ -7,7 +7,6 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import Stack from "@mui/material/Stack";
-import { TextField } from "@mui/material";
 
 import { firebaseApp } from "../App";
 import { getFirestore, collection } from "firebase/firestore";
@@ -125,51 +124,37 @@ const Services: React.FC = () => {
               );
             })}
         </Grid>
-        <Divider textAlign="left" sx={{ mb: 5, mt: 10 }}></Divider>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm container>
-            <Grid item xs container direction="column" spacing={2}>
-              <Grid item>
-                <Typography gutterBottom variant="subtitle1">
-                  Stay up to date with what's happening!
-                </Typography>
-                <Typography gutterBottom variant="body2">
-                  Be the first to get notified about all of our new deals and
-                  discounts.
-                </Typography>
-              </Grid>
-              <Grid item>
-                <TextField
-                  id="standard-basic"
-                  label="Email Address"
-                  variant="standard"
-                  fullWidth
-                />
-              </Grid>
-            </Grid>
-            <Grid item xs container direction="column" spacing={2}>
-              <Grid item>
-                <Box
-                  sx={{
-                    width: 300,
-                    height: 75,
-                  }}
-                />
-              </Grid>
-              <Grid item>
-                <Button
-                  variant="contained"
-                  color="secondary"
-                  size="large"
-                  sx={{ ml: 10 }}
-                >
-                  Subscribe
-                </Button>
-              </Grid>
-            </Grid>
-          </Grid>
-        </Grid>
       </Container>
+      <Box
+        component="section"
+        aria-labelledby="inspiration-heading"
+        sx={{
+          bgcolor: "#000000",
+          background: "linear-gradient(120deg, #000000 0%, #D916CC 100%)",
+          color: "#FFFFFF",
+          py: { xs: 6, md: 8 },
+          textAlign: "center",
+        }}
+      >
+        <Container maxWidth="md">
+          <Typography
+            id="inspiration-heading"
+            component="h2"
+            variant="h4"
+            color="#000000"
+            gutterBottom
+            sx={{
+              fontFamily: '"Gill Sans", sans-serif',
+              fontWeight: 400,
+              fontSize: { xs: "2.00rem", md: "2.75rem" },
+              lineHeight: 1.4,
+            }}
+          >
+            Delivering perfection, one nail at a time
+          </Typography>
+        </Container>
+      </Box>
+      <Divider />
       <Loader loading={loading} />
       <CustomAlert
         open={!!welcomeMessage}

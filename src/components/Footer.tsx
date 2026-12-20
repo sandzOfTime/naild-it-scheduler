@@ -12,7 +12,6 @@ const Footer: React.FC = () => (
       color="text.secondary"
       component="p"
     >
-      Delivering perfection, one nail at a time
     </Typography>
     <Copyright />
   </Box>

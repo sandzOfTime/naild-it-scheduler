@@ -101,12 +101,12 @@ const NavBar: React.FC = () => {
             />
           </Link>
           <Box sx={{ flexGrow: 1 }} />
-          <Button
+          {/* <Button
             onClick={() => { }}
             sx={{ my: 2, color: "white", display: "block", mr: 2 }}
           >
             Contact Us
-          </Button>
+          </Button> */}
           {!user || !user.isEmailVerified ? (
             <Link to="sign-in">
               <Button
