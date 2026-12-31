@@ -10,6 +10,7 @@ import {
     Stack
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
+import axios from 'axios';
 
 import useCurrentUser from '../hooks/useCurrentUser';
 import TabList from '@mui/lab/TabList';
@@ -41,6 +42,7 @@ export type AppointmentProps = {
     price: string;
     serviceRef: DocumentReference;
     id: string;
+    googleEventId?: string;
 }
 
 
@@ -113,16 +115,30 @@ const Appointments = () => {
     const handleCancel = async (appointment: AppointmentProps) => {
         try {
             setPageLoading(true);
+            const googleEventId = appointments.find((app) => app.id === appointment.id)?.googleEventId;
+            if (!googleEventId) {
+                throw new Error("Unexpected cancellation response");
+            }
+
+            const response = await axios.post(
+                "https://us-central1-naild-it-scheduler.cloudfunctions.net/api/delete-appointment",
+                { googleEventId }
+            );
+            if (response.status !== 204) {
+                throw new Error(`Unexpected cancellation response: ${response.status}`);
+            }
+
             await deleteDoc(doc(db, "appointments", appointment.id));
             const newAppointments = appointments.filter((app) => app.id !== appointment.id);
             setOpenDialog(false);
-            setPageLoading(false);
             setAppointments(newAppointments);
             setFilteredAppointments(newAppointments);
             setOpenSuccess(true);
         } catch (error) {
             console.error(error);
             console.log("Error deleting appointment");
+        } finally {
+            setPageLoading(false);
         }
 
     }

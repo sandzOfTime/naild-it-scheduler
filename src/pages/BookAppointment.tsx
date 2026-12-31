@@ -21,7 +21,7 @@ import moment, { Moment } from "moment";
 
 //Firebase
 import { firebaseApp } from "../App";
-import { getFirestore, doc, addDoc, collection, getDocs, Timestamp} from "firebase/firestore";
+import { getFirestore, doc, addDoc, collection, getDocs, Timestamp, updateDoc} from "firebase/firestore";
 import { useDocumentOnce } from "react-firebase-hooks/firestore";
 
 //Components
@@ -136,6 +136,9 @@ const BookAppointment: React.FC = () => {
         );
 
         if (appointment) {
+          await updateDoc(appointmentRef, {
+            googleEventId: appointment?.data?.iCalUID,
+          });
           const { data: sentEmail } = await axios.post(
             "https://us-central1-naild-it-scheduler.cloudfunctions.net/api/email",
             {
